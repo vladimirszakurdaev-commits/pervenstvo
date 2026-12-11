@@ -227,6 +227,9 @@ form{display:grid;gap:16px;background:var(--paper);color:var(--ink);padding:clam
 label{display:grid;gap:6px;font-weight:500}
 input,select{font:inherit;font-size:16px;min-height:50px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 input:focus,select:focus{border-color:var(--ink);outline:none}
+input[type=file]{padding:11px 12px;cursor:pointer}
+input[type=file]:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hint{font-weight:400;font-size:14px;color:#5b6468}
 .chk{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:start;font-weight:400}
 .chk input{width:24px;min-height:24px;height:24px;margin:2px 0 0;accent-color:#000}
 .err{color:var(--red);font-weight:700;margin:0;min-height:1.3em}
@@ -266,6 +269,7 @@ input:focus,select:focus{border-color:var(--ink);outline:none}
   <label>Город, команда или клуб<input id="team"></label>
   <label>Класс<select id="cls"><option value="">Выберите класс</option><option>Квадро 4×4</option><option>Квадро до 400 см³</option></select></label>
   <label>Квадроцикл: марка, модель, объём<input id="atv" placeholder="Например, CFMOTO CForce 1000"></label>
+  <label>Чек об оплате взноса<input id="chek" type="file" accept="image/*,application/pdf"><span class="hint">Необязательно. Оплатить 5 000 ₽ можно <a href="https://messenger.online.sberbank.ru/sl/IbH9RaoKUn3yIa0wU" target="_blank" rel="noopener" style="color:inherit;font-weight:700">по ссылке Сбербанка</a>, потом прикрепите чек: фото или PDF до 5 МБ.</span></label>
   <input id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
   <label class="chk"><input type="checkbox" id="ok"><span>Привезу документы для допуска (паспорт, медсправку, страховку, ОМС). С регламентом ознакомлен.</span></label>
   <p class="err" id="err" role="alert"></p>
@@ -394,6 +398,9 @@ f.addEventListener('submit',async e=>{
  done.textContent="";out.classList.remove('on');
  if(miss.length){err.textContent="Заполните: "+miss.join(", ")+".";return}
  if(!document.getElementById('ok').checked){err.textContent="Подтвердите, что привезёте документы и знаете регламент.";return}
+ const file=document.getElementById('chek').files[0];
+ if(file&&file.size>5*1024*1024){err.textContent="Чек больше 5 МБ. Прикрепите фото поменьше или PDF.";return}
+ if(file&&!/^image\/|^application\/pdf$/.test(file.type)){err.textContent="Чек должен быть фото или PDF.";return}
  err.textContent="";
  const txt=`Заявка на 1 этап Первенства Чувашии по квадроциклам, 26.12.2026
 ФИО: ${v.fio}
@@ -402,15 +409,17 @@ f.addEventListener('submit',async e=>{
 Город, команда: ${v.team||"—"}
 Класс: ${v.cls}
 Квадроцикл: ${v.atv}
-Документы привезу, с регламентом ознакомлен.`;
+Документы привезу, с регламентом ознакомлен.${file?"\nЧек об оплате пришлю отдельным файлом.":""}`;
  const showCopy=()=>{document.getElementById('msg').textContent=txt;out.classList.add('on');document.getElementById('copied').textContent="";document.getElementById('copy').focus()};
  if(!BOT_URL){showCopy();return}
  btn.disabled=true;btn.textContent="Отправляем…";
  try{
-  const r=await fetch(BOT_URL,{method:"POST",body:JSON.stringify({...v,dob:fmt(v.dob),website:document.getElementById('website').value})});
+  let chek=null;
+  if(file){const data=await new Promise((ok,bad)=>{const rd=new FileReader();rd.onload=()=>ok(String(rd.result).split(",")[1]);rd.onerror=bad;rd.readAsDataURL(file)});chek={name:file.name,type:file.type,data}}
+  const r=await fetch(BOT_URL,{method:"POST",body:JSON.stringify({...v,dob:fmt(v.dob),website:document.getElementById('website').value,chek})});
   const j=await r.json().catch(()=>({}));
   if(!r.ok||!j.ok||j.delivered===false)throw new Error(j.error||"");
-  done.textContent="Заявка отправлена секретарю. Ждите сообщения в Telegram или звонка для подтверждения.";
+  done.textContent=(file&&j.chek?"Заявка и чек отправлены секретарю.":file?"Заявка отправлена, а чек не сохранился — пришлите его секретарю в Telegram @Evgeniya_Grigoryevna.":"Заявка отправлена секретарю.")+" Ждите сообщения в Telegram или звонка для подтверждения.";
   f.querySelectorAll('input:not([type=checkbox]),select').forEach(x=>x.value="");document.getElementById('ok').checked=false;
   try{localStorage.removeItem(KEY)}catch(e){}
  }catch(e2){showCopy()}
