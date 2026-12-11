@@ -233,6 +233,8 @@ input:focus,select:focus{border-color:var(--ink);outline:none}
 .out.on{display:grid}
 .out pre{margin:0;white-space:pre-wrap;font:15px/1.55 "PT Sans",sans-serif;background:var(--snow);padding:14px;border-radius:12px}
 .row{display:flex;flex-wrap:wrap;gap:10px}
+.bots{margin-top:28px;padding-top:22px;border-top:1px solid #333}
+#zayavka .botb{background:var(--plate);border-color:var(--plate);color:#000}
 .steps{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:14px}
 .steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start}
 .steps .n{width:40px;height:40px;border-radius:10px;background:var(--plate);color:#000;font:700 18px/40px "Oswald",sans-serif;text-align:center}
@@ -246,6 +248,13 @@ input:focus,select:focus{border-color:var(--ink);outline:none}
    <li><span class="n">2</span><span>Заявка сразу придёт секретарю соревнований в Telegram. Она свяжется с вами для подтверждения.</span></li>
    <li><span class="n">3</span><span>Стартовый взнос 5 000 ₽ оплачивается на регистрации 26 декабря.</span></li>
   </ol>
+  <div class="bots">
+   <p class="mute" style="margin:0 0 10px">Удобнее в мессенджере? Запишитесь через бота — он задаст те же вопросы.</p>
+   <div class="row">
+    <a class="btn botb" href="https://t.me/atv_chuvash_bot">Записаться в Telegram</a>
+    <a class="btn botb" href="https://max.ru/id212912697602_bot">Записаться в Max</a>
+   </div>
+  </div>
  </div>
  <form id="f" novalidate>
   <label>ФИО<input id="fio" autocomplete="name"></label>
