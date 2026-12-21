@@ -267,8 +267,8 @@ input[type=file]:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
   <label>Дата рождения<input id="dob" type="date"></label>
   <label>Телефон<input id="tel" type="tel" autocomplete="tel" placeholder="+7"></label>
   <label>Город, команда или клуб<input id="team"></label>
-  <label>Класс<select id="cls"><option value="">Выберите класс</option><option>Квадро 4×4</option><option>Квадро до 400 см³</option></select></label>
-  <label>Квадроцикл: марка, модель, объём<input id="atv" placeholder="Например, CFMOTO CForce 1000"></label>
+  <label>Класс<select id="cls"><option value="">Выберите класс</option><option>Квадро 4×4</option><option>Квадро до 400 см³</option><option>Мото без шипов</option></select></label>
+  <label>Техника: марка, модель, объём<input id="atv" placeholder="Например, CFMOTO CForce 1000 или Yamaha YZ250F"></label>
   <label>Чек об оплате взноса<input id="chek" type="file" accept="image/*,application/pdf"><span class="hint">Необязательно. Оплатить 5 000 ₽ можно <a href="https://messenger.online.sberbank.ru/sl/IbH9RaoKUn3yIa0wU" target="_blank" rel="noopener" style="color:inherit;font-weight:700">по ссылке Сбербанка</a>, потом прикрепите чек: фото или PDF до 5 МБ.</span></label>
   <input id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
   <label class="chk"><input type="checkbox" id="ok"><span>Привезу документы для допуска (паспорт, медсправку, страховку, ОМС). С регламентом ознакомлен.</span></label>
@@ -393,7 +393,7 @@ const BOT_URL="https://script.google.com/macros/s/AKfycbxH_CExYOizIR8YFTcn44iyvi
 f.addEventListener('submit',async e=>{
  e.preventDefault();
  const v=Object.fromEntries(ids.map(i=>[i,document.getElementById(i).value.trim()]));
- const miss=[];if(!v.fio)miss.push("ФИО");if(!v.dob)miss.push("дату рождения");if(!v.tel)miss.push("телефон");if(!v.cls)miss.push("класс");if(!v.atv)miss.push("квадроцикл");
+ const miss=[];if(!v.fio)miss.push("ФИО");if(!v.dob)miss.push("дату рождения");if(!v.tel)miss.push("телефон");if(!v.cls)miss.push("класс");if(!v.atv)miss.push("технику");
  const err=document.getElementById('err'),done=document.getElementById('done'),out=document.getElementById('out'),btn=document.getElementById('send');
  done.textContent="";out.classList.remove('on');
  if(miss.length){err.textContent="Заполните: "+miss.join(", ")+".";return}
@@ -408,7 +408,7 @@ f.addEventListener('submit',async e=>{
 Телефон: ${v.tel}
 Город, команда: ${v.team||"—"}
 Класс: ${v.cls}
-Квадроцикл: ${v.atv}
+Техника: ${v.atv}
 Документы привезу, с регламентом ознакомлен.${file?"\nЧек об оплате пришлю отдельным файлом.":""}`;
  const showCopy=()=>{document.getElementById('msg').textContent=txt;out.classList.add('on');document.getElementById('copied').textContent="";document.getElementById('copy').focus()};
  if(!BOT_URL){showCopy();return}
